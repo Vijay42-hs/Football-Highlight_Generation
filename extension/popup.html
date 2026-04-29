@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoHighlight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════ HEADER ═══ -->
+  <header class="header">
+    <div class="header-logo">
+      <span class="logo-icon">⚡</span>
+      <div class="logo-text">
+        <span class="logo-title">AutoHighlight</span>
+        <span class="logo-sub">AI Sports Highlight Generator</span>
+      </div>
+    </div>
+    <div class="server-badge" id="serverBadge">
+      <span class="server-dot"></span>
+      <span class="server-label">Connecting…</span>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════ MAIN ════ -->
+  <main class="main">
+
+    <!-- URL Input Card -->
+    <div class="card input-card" id="inputCard">
+      <div class="card-title">
+        <span class="card-icon">🔗</span>
+        Video URL
+      </div>
+      <div class="input-wrapper">
+        <input
+          id="urlInput"
+          type="url"
+          placeholder="Paste YouTube match URL here…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="pasteBtn" class="paste-btn" title="Paste from clipboard">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        </button>
+      </div>
+
+      <div class="settings-row">
+        <label class="settings-label" for="maxMinutes">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Max Duration
+        </label>
+        <div class="slider-group">
+          <input id="maxMinutes" type="range" min="2" max="20" value="8" step="1" />
+          <span id="maxMinutesVal" class="slider-val">8 min</span>
+        </div>
+      </div>
+
+      <button id="generateBtn" class="generate-btn" disabled>
+        <span class="btn-icon">✨</span>
+        <span class="btn-label">Generate Highlights</span>
+      </button>
+    </div>
+
+    <!-- Progress Card (hidden until job starts) -->
+    <div class="card progress-card hidden" id="progressCard">
+      <div class="progress-header">
+        <div class="spinner-ring"></div>
+        <div class="progress-text">
+          <div class="progress-title" id="progressTitle">Initializing…</div>
+          <div class="progress-sub" id="progressSub">Setting up pipeline</div>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="progress-pct" id="progressPct">0%</div>
+
+      <div class="stage-list" id="stageList">
+        <div class="stage" data-stage="1">⬇️ Downloading video</div>
+        <div class="stage" data-stage="2">🎵 Extracting audio</div>
+        <div class="stage" data-stage="3">📝 Transcribing (Whisper)</div>
+        <div class="stage" data-stage="4">⚽ Detecting kickoff</div>
+        <div class="stage" data-stage="5">🔍 Extracting features</div>
+        <div class="stage" data-stage="6">🧠 LSTM inference</div>
+        <div class="stage" data-stage="7">⏱️ Selecting best moments</div>
+        <div class="stage" data-stage="8">🎬 Assembling highlight</div>
+      </div>
+    </div>
+
+    <!-- Result Card (hidden until done) -->
+    <div class="card result-card hidden" id="resultCard">
+      <div class="result-header">
+        <div class="result-badge">✅ Highlight Ready</div>
+        <div class="result-meta" id="resultMeta"></div>
+      </div>
+
+      <div class="video-wrapper">
+        <video id="resultVideo" controls preload="metadata"></video>
+      </div>
+
+      <div class="result-actions">
+        <a id="downloadBtn" class="action-btn primary" href="#" download>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </a>
+        <button id="newJobBtn" class="action-btn secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+          New Job
+        </button>
+      </div>
+
+      <!-- Duration Budget Bar -->
+      <div class="budget-section" id="budgetSection">
+        <div class="budget-header">
+          <span class="budget-label">⏱ Duration Budget</span>
+          <span class="budget-value" id="budgetValue">0 / 0 min</span>
+        </div>
+        <div class="budget-track">
+          <div class="budget-fill" id="budgetFill" style="width:0%"></div>
+        </div>
+        <div class="budget-legend">
+          <span id="budgetLegend">0 moments selected</span>
+        </div>
+      </div>
+
+      <!-- Assembly Timeline -->
+      <div class="assembly-section" id="assemblySection">
+        <div class="segments-title">🎬 Assembly Timeline</div>
+        <div class="assembly-strip" id="assemblyStrip"></div>
+        <div class="assembly-legend">
+          <span class="legend-dot intro"></span><span>Intro</span>
+          <span class="legend-dot highlight"></span><span>Highlight</span>
+          <span class="legend-dot goal"></span><span>Goal · 0.5× Slow-Mo</span>
+        </div>
+      </div>
+
+      <!-- Segments list -->
+      <div class="segments-section" id="segmentsSection">
+        <div class="segments-title">Detected Highlight Moments</div>
+        <div class="segments-list" id="segmentsList"></div>
+      </div>
+    </div>
+
+    <!-- Error Card -->
+    <div class="card error-card hidden" id="errorCard">
+      <div class="error-icon">⚠️</div>
+      <div class="error-title">Pipeline Error</div>
+      <div class="error-msg" id="errorMsg"></div>
+      <button id="retryBtn" class="action-btn secondary" style="margin-top:12px">Retry</button>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════ FOOTER ══ -->
+  <footer class="footer">
+    Backend at <code id="apiBase">http://localhost:8000</code>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

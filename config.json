@@ -1,0 +1,40 @@
+{
+  "window_sec": 5,
+  "step_sec": 5,
+  "fps_sample": 1,
+  "sample_rate": 22050,
+  "n_mfcc": 13,
+  "hop_length": 512,
+  "max_text_len": 64,
+  "frame_size": [
+    224,
+    224
+  ],
+  "visual_feat_dim": 512,
+  "audio_feat_dim": 14,
+  "text_feat_dim": 768,
+  "lstm_hidden": 128,
+  "lstm_layers": 2,
+  "dropout": 0.4,
+  "epochs": 60,
+  "batch_size": 8,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "early_stop_patience": 10,
+  "val_split": 0.2,
+  "pos_weight": 3.0,
+  "mixup_alpha": 0.2,
+  "time_shift_max": 2,
+  "noise_std": 0.01,
+  "default_max_minutes": 10,
+  "intro_max_sec": 300,
+  "scene_change_thresh": 30.0,
+  "model_path": "C:\\procoder\\Automated_highlight\\models\\multimodal_lstm.pt",
+  "threshold_path": "C:\\procoder\\Automated_highlight\\models\\threshold.json",
+  "feature_cache": "C:\\procoder\\Automated_highlight\\data\\processed\\features.pkl",
+  "match_ids": [
+    "match_2",
+    "match_3",
+    "match_4"
+  ]
+}

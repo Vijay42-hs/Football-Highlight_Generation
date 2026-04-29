@@ -1,0 +1,9 @@
+moviepy
+opencv-python
+ffmpeg-python
+openai-whisper
+librosa
+tensorflow
+numpy
+pandas
+matplotlib

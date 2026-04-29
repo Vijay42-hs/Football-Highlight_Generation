@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+.env
+.venv/
+env/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Large model files
+models/
+*.pt
+*.pth
+*.pkl
+*.h5
+
+# Data & output
+data/
+output/
+logs/
+temp_highlight_audio.wav
+
+# FFmpeg local binary (large)
+ffmpeg_local/
+
+# Error / test files
+error_log.txt
+test_map.txt
+
+# VS Code / IDE
+.vscode/
+.idea/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Environment
+*.env
+
+# Ignore frontend and backend
+frontend/
+backend/
+
+# Ignore virtual env
+mini/
